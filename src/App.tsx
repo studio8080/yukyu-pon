@@ -80,7 +80,7 @@ function Application() {
   return (
     <div className="min-h-screen">
       <header className="no-print sticky top-0 z-20 border-b border-line/70 bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 lg:gap-6">
+        <div className="mx-auto flex flex-wrap max-w-6xl items-center justify-between gap-3 px-4 py-2.5 lg:gap-6">
           <button type="button" onClick={() => go('home')} className="shrink-0 rounded-xl focus-visible:outline-2 focus-visible:outline-brand-500" aria-label="ホームへ">
             <img src="./logo.png" alt="有休ポン" width={150} height={33} className="h-8 w-auto sm:h-9" />
           </button>
@@ -174,10 +174,7 @@ function Application() {
             </ul>
           </div>
           <p className="mt-6 border-t border-white/10 pt-4 text-xs text-brand-200">
-            企画・開発・運営：
-            <a href="https://kokokikaku.com/" className="underline hover:text-white" target="_blank" rel="noopener">
-              ここ企画
-            </a>
+            企画・開発・運営　<a className="koko-brand" href="https://kokokikaku.com/" target="_blank" rel="noopener"><img src="/brand/koko-mascot.webp" alt="" width="40" height="40" /><img src="/brand/koko-wordmark.webp" alt="ここ企画" width="81" height="33" /></a>
           </p>
         </div>
       </footer>
