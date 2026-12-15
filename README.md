@@ -207,6 +207,10 @@ $N node_modules/vite/bin/vite.js build          # dist/（launch.json の yukyu-
 
 ## 7. 公開（GitHub Pages）
 
+静的ページ（記事ディレクトリを含む）を追加・編集する際は、既存の運営者フッターを元にして、
+`node tools/sync-operator-brand.mjs --write` で「ここ企画」ロゴを揃えます。`--check` とテストで反映漏れを確認できます。
+アプリと静的ページは同じ `public/brand/koko-brand.css` と公式画像を使い、会社リンクは `https://kokokikaku.com/` です。
+
 - `.github/workflows/deploy.yml`: `main` への push で `npm ci → vitest → Functions のテスト → tsc → vite build → Pages`。
 - Cloud Functions は手元から `firebase deploy --only functions:yukyupon --project misefits`（`--only` を外さない）。
 - 独自ドメイン `yukyu.kokokikaku.com`: `public/CNAME` とリポジトリの Pages 設定。**DNS は Squarespace で `CNAME yukyu → studio8080.github.io` を追加する**（`mikan@kokokikaku.com` で再認証が必要。種別の選択は人がやる）。DNS が通ったら Pages の「Enforce HTTPS」をオン。
