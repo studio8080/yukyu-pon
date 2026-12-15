@@ -135,7 +135,7 @@ export function LeaveEntry({ onOpen }: { onOpen: (id: string) => void }) {
                 ))}
               </select>
             </Field>
-            <Field label="いつ" hint="複数の日はカンマや改行で区切れます（例: 5/10, 5/11）。年を省くと集計日の年になります。">
+            <Field label="いつ" hint="複数の日はカンマや改行で区切れます（例: 5/10, 5/11）。通常は、年を省くと集計日の年で読み取ります。年をまたぐ可能性がある日付は、すべて西暦4桁付きで入力してください。">
               <textarea className={inputCls} rows={3} value={text} placeholder="例: 5/10, 5/11" onChange={(e) => setText(e.target.value)} />
             </Field>
             <KindPicker
