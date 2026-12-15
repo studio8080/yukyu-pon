@@ -35,7 +35,7 @@ export default function App() {
 }
 
 function Application() {
-  const [tab, setTab] = useState<TabKey>('home')
+  const [tab, setTab] = useState<TabKey>(() => typeof location !== 'undefined' && location.hash === '#updates' ? 'updates' : 'home')
   const [openId, setOpenId] = useState<string | null>(null)
   const asOf = useStore((s) => s.asOf)
   const setAsOf = useStore((s) => s.setAsOf)
@@ -113,6 +113,7 @@ function Application() {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 pt-6 pb-10">
+        <LatestUpdate showNotice={tab !== 'updates'} />
         {!acceptedAt && <div className="no-print mb-5 space-y-2 rounded-2xl border border-line bg-white p-4 text-sm text-slate-700">
           <p>説明・記事・料金・規約は、そのまま閲覧できます。入力・編集やサンプル利用を始めるときに、規約と注意事項を確認します。</p>
           <nav className="flex flex-wrap gap-x-4 gap-y-2 font-bold text-brand-700" aria-label="公開情報">
@@ -129,7 +130,6 @@ function Application() {
         <BackupReminder onSettings={() => go('settings')} />
         <LicenseNotice />
         <EnforceNotice />
-        {tab === 'home' && <LatestUpdate />}
         {tab === 'home' && <Dashboard onOpen={id => consent.request(() => setOpenId(id))} onNavigate={go} />}
         {tab === 'leave' && <LeaveEntry onOpen={setOpenId} />}
         {tab === 'import' && <ImportView onDone={() => go('home')} />}

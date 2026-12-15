@@ -215,7 +215,7 @@ $N node_modules/vite/bin/vite.js build          # dist/（launch.json の yukyu-
 
 ### 更新情報の追加
 
-ホームの最新1件と `/#updates` の一覧は `src/lib/updates.ts` を共通で参照します。公開済みの事実を新しい順に追加し、根拠は `docs/updates-content-evidence.md` に記録します。未公開機能は掲載せず、更新情報は印刷しません。表示文言を増やしたときは見出し用フォントも再生成します。
+公開済みの変更を `src/lib/updates.ts` の先頭へ1件追加し、根拠は `docs/updates-content-evidence.md` に記録します。利用者が知っておくべき変更には `notice: true` を付けます。最新の通知1件だけが画面上部に出て、初回表示と同時に `id` を記録し、閉じたかどうかにかかわらず同じブラウザで再表示しません。保存できない場合は通知を出さず、履歴リンクだけ表示します。新規通知は新しい固有の `id`（`YYYY-MM-DD-短い識別子`）にし、誤字訂正では同じ `id` のままにします。未公開機能は掲載しません。`/#updates` の履歴へのリンクは通知を閉じた後も残り、履歴と通知は印刷しません。見出し用フォントに未収録の文字を使う場合は再生成します。
 
 - [x] DNS → HTTPS → Search Console・Bing 登録・sitemap 送信（2026-10-07）
 - [x] 販売受付開始（2026-10-16。人数の制限は2026-11-16から。`docs/launch-checklist.md` の3〜7）
