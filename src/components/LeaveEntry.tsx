@@ -79,7 +79,7 @@ export function LeaveEntry({ onOpen }: { onOpen: (id: string) => void }) {
   const parsed = useMemo(() => parseDateList(text, parts(asOf)[0]), [text, asOf])
 
   const submit = () => {
-    if (!empId || parsed.dates.length === 0) return
+    if (!empId || parsed.dates.length === 0 || parsed.bad.length > 0 || parsed.needsYear) return
     const n = useStore.getState().addLeaves(parsed.dates.map((date) => asRecord(empId, date, kind, hours, source)))
     const name = employees.find((e) => e.id === empId)?.name
     const dup = parsed.dates.length - n
@@ -163,6 +163,7 @@ export function LeaveEntry({ onOpen }: { onOpen: (id: string) => void }) {
               <p className="text-xs text-slate-600">
                 読み取り: {parsed.dates.length ? parsed.dates.map((d) => fmt(d, true)).join('、') : 'なし'}
                 {parsed.guessed && <span className="text-amber-700">（年を補いました）</span>}
+                {parsed.needsYear && <span className="block text-shu-700" role="alert">年が特定できません。すべての日付を西暦4桁付きで入力してください（例: 2026/12/31、2027/01/04）。</span>}
                 {parsed.bad.length > 0 && <span className="block text-shu-700">読めない: {parsed.bad.join('、')}</span>}
               </p>
             )}
@@ -289,6 +290,7 @@ function BulkEntry() {
     return checks
   }
   const register = (checks: Map<string, PlannedCheck>, include: Set<string>) => {
+    if (!parsed.dates.length || parsed.bad.length || parsed.needsYear) return
     const recs = [...sel].flatMap((id) => {
       const c = checks.get(id)
       if (c && c.overFive.length > 0 && !include.has(id)) return []
@@ -352,6 +354,8 @@ function BulkEntry() {
           {text && (
             <p className="text-xs text-slate-600">
               読み取り: {parsed.dates.map((d) => fmt(d, true)).join('、') || 'なし'}
+              {parsed.guessed && <span className="text-amber-700">（年を補いました）</span>}
+              {parsed.needsYear && <span className="block text-shu-700" role="alert">年が特定できません。すべての日付を西暦4桁付きで入力してください（例: 2026/12/31、2027/01/04）。</span>}
               {parsed.bad.length > 0 && <span className="block text-shu-700">読めない: {parsed.bad.join('、')}</span>}
             </p>
           )}

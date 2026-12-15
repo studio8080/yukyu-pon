@@ -168,7 +168,7 @@ export function parseKind(s: string): { kind: LeaveKind; hours?: number } | null
  * 1つのセルの複数の日付を読む。「2026/5/10, 2026/8/15」「5/10・8/15」など。
  * 年が無い「5/10」は defaultYear を補う（推測した印 guessed を返す）。
  */
-export function parseDateList(s: string, defaultYear: number): { dates: ISODate[]; bad: string[]; guessed: boolean } {
+export function parseDateList(s: string, defaultYear: number): { dates: ISODate[]; bad: string[]; guessed: boolean; needsYear: boolean } {
   const parts = String(s ?? '')
     .normalize('NFKC')
     .split(/[,、，・;\n\s]+/)
@@ -177,8 +177,10 @@ export function parseDateList(s: string, defaultYear: number): { dates: ISODate[
   const dates: ISODate[] = []
   const bad: string[] = []
   let guessed = false
+  const explicitYears = new Set<number>()
   for (const p of parts) {
     let d = parseLooseDate(p)
+    if (d) explicitYears.add(Number(d.slice(0, 4)))
     if (!d && /^\d{1,2}[/.月-]\d{1,2}日?$/.test(p)) {
       d = parseLooseDate(`${defaultYear}/${p.replace('月', '/').replace('日', '')}`)
       if (d) guessed = true
@@ -186,5 +188,8 @@ export function parseDateList(s: string, defaultYear: number): { dates: ISODate[
     if (d) dates.push(d)
     else bad.push(p)
   }
-  return { dates, bad, guessed }
+  const months = new Set(dates.map((d) => d.slice(5, 7)))
+  const needsYear = guessed && ((months.has('12') && months.has('01')) ||
+    [...explicitYears].some((year) => year !== defaultYear))
+  return { dates: needsYear ? [] : dates, bad, guessed: guessed && !needsYear, needsYear }
 }
