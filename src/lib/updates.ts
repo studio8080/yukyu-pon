@@ -1,6 +1,14 @@
 /** 公開済みの更新だけを新しい順に追加する。根拠は docs/updates-content-evidence.md。 */
 export const UPDATES = [
   {
+    id: '2026-12-15-explicit-leave-year',
+    date: '2026-12-15',
+    kind: '改善',
+    notice: true,
+    title: '年をまたぐ有休の日付を、登録前に確認できるようにしました',
+    summary: '個人登録・まとめて登録で年を省いた日付が曖昧なときは、西暦4桁の入力を求めます。例：2026/12/31、2027/01/04。登録済みの内容は変わりません。',
+  },
+  {
     id: '2026-11-27-attendance-trial',
     date: '2026-11-27',
     kind: '改善',
