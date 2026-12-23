@@ -38,7 +38,6 @@ export function ImportView({ onDone }: { onDone: () => void }) {
   const asOf = useStore((s) => s.asOf)
   const fields = mode === 'employees' ? EMPLOYEE_FIELDS : LEAVE_FIELDS
   const [trackStart, setTrackStart] = useState(asOf)
-  const [migChecks, setMigChecks] = useState([false, false, false])
   const plan0 = usePlan()
 
   const load = (t: Table, name: string) => {
@@ -71,6 +70,10 @@ export function ImportView({ onDone }: { onDone: () => void }) {
       ? planEmployees(table, headerRow, mapping as Partial<Record<EmployeeField, number>>, employees, settings, asOf, trackStart)
       : planLeaves(table, headerRow, mapping as Partial<Record<LeaveField, number>>, employees, asOf)
   }, [table, headerRow, mapping, mode, employees, settings, asOf, trackStart])
+
+  // Confirmation belongs to the current preview, not the next file or edited mapping/date.
+  const [migrationConfirmation, setMigrationConfirmation] = useState<{ forPlan: typeof plan; checks: boolean[] } | null>(null)
+  const migChecks = migrationConfirmation?.forPlan === plan ? migrationConfirmation.checks : [false, false, false]
 
   const ok = plan.filter((p) => p.status !== 'error')
   const bad = plan.filter((p) => p.status === 'error')
@@ -240,7 +243,7 @@ export function ImportView({ onDone }: { onDone: () => void }) {
               <div className="space-y-1.5 rounded-2xl bg-sun-100 p-3 text-sm">
                 {['残日数は、上の管理開始日の時点の数字である', '下の一覧の割り当て（付与日ごとの日数）を見て、Excel の内容と合っていることを確認した', '今期すでに休んだ日がある人は、取り込み後に「休んだ日」へ入れる（年5日の集計のため）'].map((t, i) => (
                   <label key={i} className="flex items-start gap-2">
-                    <input type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-brand-500" checked={migChecks[i]} onChange={(e) => setMigChecks(migChecks.map((c, j) => (j === i ? e.target.checked : c)))} />
+                    <input type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-brand-500" checked={migChecks[i]} onChange={(e) => setMigrationConfirmation({ forPlan: plan, checks: migChecks.map((c, j) => (j === i ? e.target.checked : c)) })} />
                     <span>{t}</span>
                   </label>
                 ))}
