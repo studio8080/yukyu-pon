@@ -7,8 +7,13 @@ import { Button, Field, inputCls, Modal, Notice } from './ui'
 
 /** 付与の前に、出勤率8割以上かを確かめて記録する。自動計算はしない（出勤日の記録を持たないため）。 */
 export function AttendanceDialog({ emp, grant, onClose }: { emp: Employee | null; grant: GrantEvent | null; onClose: () => void }) {
-  const [work, setWork] = useState('')
-  const [present, setPresent] = useState('')
+  const [drafts, setDrafts] = useState<Record<string, { work: string; present: string }>>({})
+  const draftKey = emp && grant ? JSON.stringify([emp.id, grant.date]) : ''
+  const { work, present } = drafts[draftKey] ?? { work: '', present: '' }
+  const setDraft = (field: 'work' | 'present', value: string) => {
+    if (!draftKey) return
+    setDrafts((prev) => ({ ...prev, [draftKey]: { ...(prev[draftKey] ?? { work: '', present: '' }), [field]: value } }))
+  }
   const open = !!emp && !!grant
   const w = Number(work)
   const p = Number(present)
@@ -27,8 +32,11 @@ export function AttendanceDialog({ emp, grant, onClose }: { emp: Employee | null
       }
       return { ...e, adjustments: { ...e.adjustments, [grant.date]: cur } }
     })
-    setWork('')
-    setPresent('')
+    setDrafts((prev) => {
+      const next = { ...prev }
+      delete next[draftKey]
+      return next
+    })
     onClose()
   }
 
@@ -46,10 +54,10 @@ export function AttendanceDialog({ emp, grant, onClose }: { emp: Employee | null
           {grant.advanced && <Notice>この回は前倒しの付与です。前倒しで短くなった期間は、すべて出勤したものとみなします。</Notice>}
           <div className="grid grid-cols-2 gap-3">
             <Field label="働く予定だった日（全労働日）" hint="休日に出勤した日は含めません。">
-              <input type="number" min={0} className={inputCls} value={work} onChange={(e) => setWork(e.target.value)} placeholder="例: 120" />
+              <input type="number" min={0} className={inputCls} value={work} onChange={(e) => setDraft('work', e.target.value)} placeholder="例: 120" />
             </Field>
             <Field label="そのうち出勤した日">
-              <input type="number" min={0} className={inputCls} value={present} onChange={(e) => setPresent(e.target.value)} placeholder="例: 110" />
+              <input type="number" min={0} className={inputCls} value={present} onChange={(e) => setDraft('present', e.target.value)} placeholder="例: 110" />
             </Field>
           </div>
           {rate != null && (
