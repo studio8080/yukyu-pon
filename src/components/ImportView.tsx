@@ -1,5 +1,5 @@
 import { CheckCircle2, Download, FileUp, Upload, XCircle } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import {
   EMPLOYEE_FIELDS,
   findHeaderRow,
@@ -33,6 +33,8 @@ export function ImportView({ onDone }: { onDone: () => void }) {
   const [drag, setDrag] = useState(false)
   const [mapping, setMapping] = useState<Partial<Record<string, number>>>({})
   const [headerRow, setHeaderRow] = useState(0)
+  // Only the latest file or input action may update this preview.
+  const inputVersion = useRef(0)
   const employees = useStore((s) => s.employees)
   const settings = useStore((s) => s.settings)
   const asOf = useStore((s) => s.asOf)
@@ -57,9 +59,13 @@ export function ImportView({ onDone }: { onDone: () => void }) {
 
   const onFile = async (f: File | undefined) => {
     if (!f) return
+    const version = ++inputVersion.current
+    setError('')
     try {
-      load(await readFile(f), f.name)
+      const next = await readFile(f)
+      if (version === inputVersion.current) load(next, f.name)
     } catch (e) {
+      if (version !== inputVersion.current) return
       setError(`ファイルを読めませんでした（${(e as Error).message}）。Excel（.xlsx）か CSV を使ってください。`)
     }
   }
@@ -88,6 +94,7 @@ export function ImportView({ onDone }: { onDone: () => void }) {
     const emps = ok.flatMap((p) => (p.employee ? [p.employee] : []))
     const ls = ok.flatMap((p) => p.leaves)
     useStore.getState().mergeImport(emps, ls)
+    inputVersion.current++
     setTable([])
     setText('')
     setFileName('')
@@ -111,9 +118,11 @@ export function ImportView({ onDone }: { onDone: () => void }) {
             role="tab"
             aria-selected={mode === k}
             onClick={() => {
+              inputVersion.current++
               setMode(k)
               setTable([])
               setFileName('')
+              setError('')
             }}
             className={`min-h-9 rounded-full px-4 py-1.5 text-sm font-bold ${mode === k ? 'bg-brand-500 text-white' : 'bg-white text-slate-700 ring-1 ring-line'}`}
           >
@@ -142,14 +151,18 @@ export function ImportView({ onDone }: { onDone: () => void }) {
             <p className="mb-3 text-sm text-slate-500">ファイルはこのブラウザの中で読むだけで、どこにも送りません。</p>
             <label className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full bg-brand-500 px-5 py-2 font-bold text-white hover:bg-brand-600">
               <Upload size={16} /> ファイルを選ぶ
-              <input type="file" accept=".xlsx,.xls,.csv,.txt,.tsv" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} />
+              <input type="file" accept=".xlsx,.xls,.csv,.txt,.tsv" className="sr-only" onChange={(e) => {
+                  const file = e.currentTarget.files?.[0]
+                  e.currentTarget.value = ''
+                  void onFile(file)
+                }} />
             </label>
           </div>
           <div className="mt-4">
             <label className="mb-1 block text-sm font-medium text-slate-700">または、Excel の表をコピーして貼り付け（見出しの行も含めて）</label>
-            <textarea className={`${inputCls} font-mono text-sm`} rows={5} value={text} onChange={(e) => setText(e.target.value)} placeholder={TEMPLATES[mode].replace(/,/g, '\t')} />
+            <textarea className={`${inputCls} font-mono text-sm`} rows={5} value={text} onChange={(e) => { inputVersion.current++; setText(e.target.value) }} placeholder={TEMPLATES[mode].replace(/,/g, '\t')} />
             <div className="mt-2 flex flex-wrap gap-2">
-              <Button variant="primary" disabled={!text.trim()} onClick={() => load(parseText(text), '貼り付け')}>
+              <Button variant="primary" disabled={!text.trim()} onClick={() => { inputVersion.current++; load(parseText(text), '貼り付け') }}>
                 読み取る
               </Button>
               <Button onClick={() => download(`有休ポン_${mode === 'employees' ? '名簿' : '取得記録'}_見本.csv`, '﻿' + TEMPLATES[mode], 'text/csv')}>
@@ -258,7 +271,7 @@ export function ImportView({ onDone }: { onDone: () => void }) {
                 {bad.length > 0 && <span className="ml-3 font-semibold text-shu-700">直してほしい {bad.length}件（取り込みません）</span>}
               </p>
               <div className="flex gap-2">
-                <Button size="sm" onClick={() => setTable([])}>
+                <Button size="sm" onClick={() => { inputVersion.current++; setTable([]); setFileName(''); setError('') }}>
                   やり直す
                 </Button>
                 <Button size="sm" variant="primary" disabled={ok.length === 0 || missingRequired.length > 0 || leaveNeedsWho || !migOk || overLimit} onClick={apply}>
