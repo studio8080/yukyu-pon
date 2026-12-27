@@ -31,3 +31,14 @@ ol li, ul li { margin: 4px 0; }
 .post h2 a { color: var(--ink); text-decoration: none; }
 .post h2 a:hover { color: var(--brand-700); text-decoration: underline; }
 .post p { margin: 0; font-size: 14px; color: var(--muted); }
+
+/* 出勤率の早見表と同じ計算を、任意の全労働日で確かめる */
+.attendance-count { background: var(--brand-50); border: 1px solid var(--brand-100); border-radius: 16px; margin: 16px 0; padding: 16px; }
+.attendance-count label { display: block; font-weight: 700; }
+.attendance-entry { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
+.attendance-entry input { width: 6em; max-width: 75%; border: 1px solid var(--muted); border-radius: 8px; background: white; color: #0c3b2e; padding: 8px; font: inherit; font-size: 18px; text-align: right; }
+.attendance-entry input:focus-visible { outline: 3px solid var(--brand-700); outline-offset: 2px; }
+.attendance-count p { margin: 0; font-size: 14px; color: var(--muted); }
+.attendance-count output { display: block; border-top: 1px solid var(--brand-100); margin-top: 12px; padding-top: 12px; font-weight: 700; overflow-wrap: anywhere; }
+.attendance-count output strong { display: inline-block; margin-left: .5em; font-size: 1.25em; color: var(--brand-700); }
+.attendance-count output span { display: block; margin: 4px 0; font-weight: 400; }
