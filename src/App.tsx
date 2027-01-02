@@ -160,6 +160,9 @@ function Application() {
                 <a href="./articles/" className="hover:text-white hover:underline">有給休暇の解説記事</a>
               </li>
               <li>
+                <a href="./faq.html" className="hover:text-white hover:underline">よくある質問</a>
+              </li>
+              <li>
                 <a href="./pricing.html" className="hover:text-white hover:underline">料金プラン</a>
               </li>
               <li>
